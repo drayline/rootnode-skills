@@ -12,8 +12,8 @@ device can read directly.
 ## 1a. Evidence status (v1.0)
 The bundle and pack legs were in repeated use in one project from 2026-11-19 to 2026-12-03.
 The pull leg was observed once (2026-12-03, built with `Compress-Archive`). The `tar.exe` pull
-template (6.1) and delivery form B (section 4) were not observed before v1.0. A Gate 2 override
-is recorded for the pull leg. Raise the status here when a project reports a clean run.
+template (6.1) was not observed before v1.0. Delivery form B (section 4) was first used for the
+release that shipped this method (2026-12-04). A Gate 2 override is recorded for the pull leg. Raise the status here when a project reports a clean run.
 
 ## 2. Terms
 | Term | Meaning |
@@ -104,11 +104,21 @@ and prints the 12-hex LF digest and path of each file.
 Compare each printed digest with the expected value. A mismatch is a finding before any analysis.
 
 ### 6.4 Chat: build a bundle
-Run `python3 -I scripts/build_bundle.py <staging root> <out.zip> <manifest repo path> <repo path> [...]`.
-It writes the manifest of LF digests and zips the files and the manifest with repo paths.
-Order: build the files, write the manifest, put the manifest digest and the checker digest in
-the prompt (G0), then zip. The manifest also lists every control file that the session may
-change, with its expected digest. State the zip's own SHA-256 and the prompt digest in the delivery.
+Two steps, in this order:
+1. Build the changed files in a staging folder at their repo paths. Run
+   `python3 -I scripts/build_bundle.py manifest <staging root> <manifest path> <repo path> [...]`.
+   Add `--expect <repo path>=<64 hex>` for each control file the session may change and for each
+   repo file the gate must check but the bundle does not ship. Those rows follow the line
+   `# expected, not shipped`. The command prints the manifest digest.
+2. Write the run prompt with the manifest digest and the checker digest (G0). Then run
+   `python3 -I scripts/build_bundle.py zip <staging root> <out.zip> <manifest path>`, adding
+   `--unlisted <prompt path>` in form A. The step refuses when a shipped file changed after
+   step 1, and prints the zip SHA-256 and the LF digest of each unlisted file.
+State the zip SHA-256 and the prompt digest in the delivery. In form B the prompt is written
+after step 2 and carries the zip SHA-256, so the session can find the bundle by digest.
+With expected rows, run G1 in two parts: before placement, on the manifest cut at the
+`# expected, not shipped` line (the shipped files in the extract folder); after placement, on
+the whole manifest from the repo root (the end state).
 
 ### 6.5 Gates G0 and G1 in a run prompt (bash in Claude Code)
 ```bash

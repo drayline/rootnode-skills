@@ -50,7 +50,7 @@ Move files between chat and a machine that chat cannot reach, quickly, completel
 
 **Chat needs files.** List what the task reads. Remove what chat can already read. Write one pull command for the rest from template §6.1, with the project's repo root and download folder. Receive the zip with `scripts/receive_zip.py` and compare digests before any analysis. A mismatch is a finding.
 
-**Chat delivers files.** Build the changed files in a staging folder at their repo paths. Run `scripts/build_bundle.py`. Write the manifest digest and the checker digest into the run prompt (G0). Deliver the zip with its SHA-256, the extract route (form A or B, §4), the model and effort, and what to do with each file. Design the prompt itself with `cc-design` when it is installed.
+**Chat delivers files.** Build the changed files in a staging folder at their repo paths. Run `scripts/build_bundle.py manifest` and take the digest it prints. Write the run prompt with that digest and the checker's digest (G0). Then run `scripts/build_bundle.py zip`, with `--unlisted <prompt path>` when the prompt travels in the bundle (form A, §4); in form B the prompt also carries the zip SHA-256. Deliver the zip with its SHA-256, the extract route (form A or B, §4), the model and effort, and what to do with each file. Design the prompt itself with `cc-design` when it is installed.
 
 **Chat reviews a session.** Check the pack against its manifest. Read the report's tool output before its prose. If the review needs a file the pack does not carry, write one pull command and wait.
 
@@ -68,7 +68,7 @@ Paths, tool names, the operator shell and org limits differ by project and live 
 |---|---|
 | `references/method.md` | Always, before writing a pull command, building a bundle, or reviewing a pack. Terms, the cycle, the 14 rules, templates, failure modes with fixes, the parameter block, audit checks, evidence status. |
 | `scripts/receive_zip.py` | Chat side: receive any uploaded zip. |
-| `scripts/build_bundle.py` | Chat side: write the manifest and build the bundle zip. |
+| `scripts/build_bundle.py` | Chat side: step 1 writes the manifest; step 2, after the prompt holds its digest, builds the zip. |
 | `scripts/check_manifest.sh` | Repo side: gate G1. Copy into the repo as a tool. |
 
 *End of SKILL.md.*

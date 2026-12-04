@@ -95,3 +95,18 @@ Catalog release v6.2 (playbook §1.1): per-plugin releases `rootnode-code/v6.3.0
 ## D6 — Knowledge-file changes
 
 See `audit/v6_2-release/kf-update-blocks.md`: SBD §4.7 and §6.3 through staging in this PR; `root_build_context.md` in the seed Project only.
+
+## D7 — Refute findings and rework (2026-12-04)
+
+The refute pass on PR #37 (head `a950b70943a0378394300ee9c9b2b45a1e80fa86`, review digest `3d29d0cd34933e2f9c635f109bf13d1e0eb4203155472ec8ec793113326cc8b7`) returned REWORK: two major, four minor. The design session re-derived all six against the PR head and accepted them. One commit on `release/v6.2` fixes them.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | `build_bundle.py` wrote the manifest and the zip in one run, so form A (prompt in the bundle, holding the manifest digest) could not be built | Two steps: `manifest`, then `zip` with `--unlisted` for the prompt; `zip` refuses a shipped file that changed after step 1 |
+| 2 | `SKILL.md` gave the steps in the wrong order | Order: manifest, prompt, zip |
+| 3 | The script could not list a control file it does not ship | `--expect PATH=HEX` rows after `# expected, not shipped`; G1 runs in two parts |
+| 4 | `receive_zip.py` checked entry names while extracting, so an unsafe entry left earlier files written | Every name is checked before any file is written; duplicate names are refused |
+| 5 | The committed manifest named the staging copy, which the release deletes | The record lists the end-state tree; the rework bundle ships the changed files and lists the rest as expected rows |
+| 6 | README Version badge read v6.0 | v6.2 |
+
+Root cause of 1–3: the method text came from a project that delivered bundles by form A, but the scripts were tested only by form B, the route this release used. `audit/v6_2-release/file-transport-script-tests.sh` now covers form A, the expected rows, the refusals and the checker's positive controls: 12 of 12 pass on the fixed scripts and 2 of 12 on the PR #37 scripts.

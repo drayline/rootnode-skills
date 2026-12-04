@@ -10,7 +10,7 @@
 
 28 Skills that diagnose, build, and optimize every architectural layer across chat-Projects, conversations, and Claude Code repos.
 
-![Skills](https://img.shields.io/badge/Skills-28-CC8A0A) ![Version](https://img.shields.io/badge/Version-v6.0-CC8A0A) ![License](https://img.shields.io/badge/License-Apache_2.0-blue) ![Calibrated](https://img.shields.io/badge/Calibrated-Opus_5.5_%2B_Sonnet_5.5-8B929E)
+![Skills](https://img.shields.io/badge/Skills-28-CC8A0A) ![Version](https://img.shields.io/badge/Version-v6.2-CC8A0A) ![License](https://img.shields.io/badge/License-Apache_2.0-blue) ![Calibrated](https://img.shields.io/badge/Calibrated-Opus_5.5_%2B_Sonnet_5.5-8B929E)
 
 ---
 

@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.2.0"
+  version: "6.3.0"
   predecessor: "rootnode-cc-design v5.0.1"
   original-source: "root.node seed KFs (AEA, CCEG, AAP) + CC deployment research; v4.x evolves delegation architecture and REMEDIATE mode from v3 base"
   discipline_post: phase-30
@@ -121,7 +121,7 @@ Read the relevant references before producing output. Each mode draws from a spe
 
 Every DESIGN MODE output identifies the chat→Code handoff point: at what milestone does design work end and Claude Code execution begin? Build the round-trip into the design — also specify what conditions trigger a return to chat (pattern emerges across 2+ sessions, new tool enters consideration, friction with existing CLAUDE.md surfaces, reusable artifact extraction needed).
 
-See `references/chat-to-code-handoff-patterns.md` for the readiness signals, artifact bundle composition, and round-trip pattern.
+See `references/chat-to-code-handoff-patterns.md` for the readiness signals, artifact bundle composition, and round-trip pattern. When chat cannot read the delivery repo, the bundle and the session's return pack move by the `file-transport` Skill.
 
 ### Step 6 — Recommend runtime tooling only if it fills a specific gap
 

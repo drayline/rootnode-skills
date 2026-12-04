@@ -87,6 +87,8 @@ A clean handoff bundles the artifacts CC needs to execute autonomously. The bund
 
 **The bundle is shipped at the handoff** — Aaron pastes the artifacts into the delivery project's repo, runs the initial prompt, and CC takes over from there.
 
+**When chat cannot read the delivery repo, ship the bundle by file transport.** Build one zip with repo-relative paths, a manifest of LF digests, and the run prompt. The prompt carries the 12-hex digests of the manifest and of the manifest checker (gate G0) and runs the checker on the manifest (gate G1) before any work; a DIFF, MISMATCH or MISSING line stops the session. The session ends with the report, then the transport pack written outside the repo, then the commit. Work files that chat must review go into the report by command, or come back by a pull command. The method, its templates and its observed failure modes are in the `file-transport` Skill (`references/method.md`), in this plugin. `[generalizable structure, project-specific content: one production project, 2026-11-19 to 2026-12-03]`
+
 **Assumption tags travel in the bundle.** A fact tagged `[speculation]` or `[assumption]` in the design brief keeps its tag in every bundled artifact — CLAUDE.md, PLAN.md, the initial prompt — until the operator confirms it. The bundle is where an unconfirmed assumption most easily turns into a standing rule. See `source-grading-and-tagging.md` §4. `[practitioner: awslabs/aidlc-workflows stage-protocol.md §3]`
 
 **For "design handoff bundle" patterns from the broader ecosystem,** see Anthropic's Claude Design launch (April 2026) which formalized the bundle pattern for design-to-code handoffs. The composition above is consistent with that pattern, adapted for general CC delivery work.

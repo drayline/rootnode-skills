@@ -29,7 +29,9 @@ Read from the repo, not the config:
     plugins/<name>/.claude-plugin/plugin.json — displayName, version, description
     plugins/<name>/skills/*/SKILL.md          — name, metadata.version and
                                                 metadata.predecessor
-                                                ("rootnode-<name> v<prior>")
+                                                ("rootnode-<name> v<prior>"; absent
+                                                for a Skill first built after v6.0,
+                                                listed as new)
 
 Output:
     One file per plugin at <out-dir>/<plugin>-v<version>.md
@@ -139,7 +141,7 @@ def read_frontmatter(skill_md: Path) -> dict:
             m = re.match(r'^\s+(version|predecessor):\s*"?([^"]*)"?\s*$', line)
             if m:
                 out[m.group(1)] = m.group(2)
-    for key in ("name", "version", "predecessor"):
+    for key in ("name", "version"):
         if key not in out:
             fail(f"{skill_md} frontmatter has no {key}")
     return out
@@ -151,6 +153,9 @@ def skill_rows(plugin: str) -> list:
         fm = read_frontmatter(skill_md)
         if fm["name"] != skill_md.parent.name:
             fail(f"{skill_md} name {fm['name']!r} != folder {skill_md.parent.name!r}")
+        if "predecessor" not in fm:
+            rows.append(f"| `{plugin}:{fm['name']}` | new | {fm['version']} |")
+            continue
         m = PREDECESSOR.match(fm["predecessor"])
         if not m or m.group("name") != fm["name"]:
             fail(f"{skill_md} predecessor {fm['predecessor']!r} is not 'rootnode-{fm['name']} v<prior>'")

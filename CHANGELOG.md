@@ -93,3 +93,12 @@ Full catalog cut per `design/root_DESIGN_fable_5_2_alignment.md` v1.0 (D1–D10,
 - rootnode-prompts 6.1.0 — identity trait reworded in identity-blocks and block-selection (§1); domain-agentic-context harness rule 5, token budgets out of the agent prompt (D6); Fable 5.2 facts
 - rootnode-governance 6.1.0, rootnode-skill-builder 6.1.0 — calibration lines; handoff-trigger-check facts; skill-builder D9c count
 - Catalog surfaces — seven canonical-KF mirrors and the release playbook (landscape block refreshed for Fable 5.2 from pages fetched 2026-11-24; taxonomy entries #16 and #17; stop rule in AEA §4.7 and CC_EG §4 and §5.9; rigor levels and positive scope in CC_EG §4; budgets and the hook opt-in rule in CC_EG §6; SBD hooks paragraph; playbook line 29); `design/root_DESIGN_verify_gate_fix.md` §8 amendments (F1, F3, routine choices 6 and 8, harness rule); hook harness builds a folder of links instead of dropping a PATH folder; README model compatibility and a `/reload-plugins` line; `release-notes/*-v6.1.0.md`, `rootnode-code-v6.2.0.md`, `catalog-v6.1.md`
+
+## Catalog v6.2 — file-transport Skill (`release/v6.2`)
+
+Catalog cut per `design/root_DESIGN_file_transport.md` (locked 2026-12-03). Release shape: two per-plugin releases (`rootnode-code/v6.3.0`, `rootnode-governance/v6.2.0`) and the umbrella `catalog-v6.2`; the other four plugins stay at 6.1.0. One knowledge file synced through `design/staging-kf/` (SBD §4.7 roster sentence, §6.3 new-Skill predecessor rule).
+
+- rootnode-code 6.3.0 — new Skill `file-transport` (SKILL.md, `references/method.md` v1.0, three scripts); cc-design: Step 5 sentence and a `chat-to-code-handoff-patterns.md` §3 paragraph point to it; `.gitattributes` keeps Skill shell scripts LF
+- rootnode-governance 6.2.0 — session-handoff: repo and workstation files listed by path, LF digest and route; pull template in the handoff template; completeness-gate clause
+- `generate_release_notes.py` — a Skill with no `metadata.predecessor` is listed as new
+- Catalog surfaces — README (Skill table row, Tier 1 count 13 → 14, Skill counts 27 → 28), repo `CLAUDE.md` mission count, audit artifacts under `audit/build-artifacts/file-transport/`

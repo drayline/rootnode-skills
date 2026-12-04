@@ -334,7 +334,7 @@ To make audit-time provenance discrimination unambiguous, post-discipline Skills
 
 ### 4.7 Release packaging — plugins and the packager
 
-Since catalog v6.0 (2026-11-02) the distribution unit is the plugin, not the Skill zip. The 27 Skills ship in six plugins from one marketplace. The release *process* lives in `root_SKILLS_RELEASE_PLAYBOOK.md` §1–§2; this section is the build-discipline view of the layout and the tooling.
+Since catalog v6.0 (2026-11-02) the distribution unit is the plugin, not the Skill zip. The Skills ship in six plugins from one marketplace (27 at v6.0; the current roster is in `audit/repo-catalog/`). The release *process* lives in `root_SKILLS_RELEASE_PLAYBOOK.md` §1–§2; this section is the build-discipline view of the layout and the tooling.
 
 **Layout.** A Skill's source folder is `plugins/<plugin>/skills/<name>/`, where `<name>` equals the SKILL.md `name:` field (D1). Each plugin carries `.claude-plugin/plugin.json`, whose `version` is the release unit (§6.6), plus a README and a LICENSE, and optionally `evals/` and plugin-level `hooks/` and `scripts/`. The repo root carries `.claude-plugin/marketplace.json` (marketplace `rootnode`), and each entry names its plugin by a relative path, `"source": "./plugins/<plugin>"`. Do not list plugins by bare name under `metadata.pluginRoot`: Claude Code accepts that form and `claude plugin validate` passes it, but claude.ai sync rejects a bare name as an unsupported source `[Anthropic docs — plugins, organization sync, fetched 2026-11-02]`. An installed Skill appears as `<plugin>:<name>`, for example `rootnode-projects:project-audit`. The v6.0 grouping is rootnode-projects 7, rootnode-prompts 11, rootnode-governance 5, rootnode-code 2, rootnode-tuning 1, rootnode-skill-builder 1 — 27. The authoritative roster is `audit/repo-catalog/` and `marketplace.json`, not this paragraph. A plugin bound for claude.ai stays inside that surface's limits: no `bin/` directory (it blocks the install), at most 5,000 files and 200 MB.
 
@@ -407,6 +407,8 @@ The install discipline:
 ### 6.3 The predecessor metadata field
 
 The successor's frontmatter carries `metadata.predecessor: "{predecessor-name} v{version}"` for traceability. This makes the inheritance lineage machine-readable and supports future audit: "which Skills are evolution lineages from a v1, and which are fresh builds?"
+
+A Skill first built after v6.0 has no predecessor and carries no `metadata.predecessor` field; `generate_release_notes.py` lists it as new. First case: `file-transport` in `rootnode-code` 6.3.0 (catalog v6.2, 2026-12-03).
 
 ### 6.4 When the rename rule does NOT apply
 

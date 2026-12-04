@@ -8,9 +8,9 @@
 
 **The architecture system for Claude.**
 
-27 Skills that diagnose, build, and optimize every architectural layer across chat-Projects, conversations, and Claude Code repos.
+28 Skills that diagnose, build, and optimize every architectural layer across chat-Projects, conversations, and Claude Code repos.
 
-![Skills](https://img.shields.io/badge/Skills-27-CC8A0A) ![Version](https://img.shields.io/badge/Version-v6.0-CC8A0A) ![License](https://img.shields.io/badge/License-Apache_2.0-blue) ![Calibrated](https://img.shields.io/badge/Calibrated-Opus_5.5_%2B_Sonnet_5.5-8B929E)
+![Skills](https://img.shields.io/badge/Skills-28-CC8A0A) ![Version](https://img.shields.io/badge/Version-v6.2-CC8A0A) ![License](https://img.shields.io/badge/License-Apache_2.0-blue) ![Calibrated](https://img.shields.io/badge/Calibrated-Opus_5.5_%2B_Sonnet_5.5-8B929E)
 
 ---
 
@@ -36,7 +36,7 @@ Install each plugin once — on your account *or* locally in Claude Code, not bo
 | Plugin | Skills | For |
 |---|---|---|
 | `rootnode-projects` | project-audit, global-audit, full-stack-audit, anti-pattern-detection, memory-optimization, context-budget, project-brief | Auditing and optimizing Claude Projects and the claude.ai global layer |
-| `rootnode-code` | cc-design, repo-hygiene, plus a migration guard and a bounded test-evidence Stop hook | Designing and maintaining Claude Code environments |
+| `rootnode-code` | cc-design, repo-hygiene, file-transport, plus a migration guard and a bounded test-evidence Stop hook | Designing and maintaining Claude Code environments |
 | `rootnode-prompts` | prompt-compilation, prompt-validation, block-selection, identity-blocks, reasoning-blocks, output-blocks, and five domain packs | Compiling and scoring prompts |
 | `rootnode-tuning` | behavioral-tuning | Countermeasures for Claude's behavioral tendencies |
 | `rootnode-governance` | critic-gate, mode-router, handoff-trigger-check, session-handoff, profile-builder | Governing autonomous work |
@@ -134,7 +134,7 @@ Skills are calibrated for the current Claude landscape (Fable 5.2, Opus 5.5, Son
 
 Skills use a three-tier compatibility model based on how each Skill behaves across model classes.
 
-**Tier 1 — Model-compatible (13 Skills).** Catalog retrievals, template lookups, decision logic, routing, and selection. Work fully on the current dual-primary tier (Opus 5.5, Sonnet 5.5), on Fable 5.2, and on Haiku 5.5. Output shape does not depend on the underlying model because the Skill's job is structured retrieval or rule evaluation, not multi-dimension analysis. Also produce correct-shape output on Opus 5 / Sonnet 5 (fallback-graceful) and Sonnet 4.6 (legacy-graceful).
+**Tier 1 — Model-compatible (14 Skills).** Catalog retrievals, template lookups, decision logic, routing, and selection. Work fully on the current dual-primary tier (Opus 5.5, Sonnet 5.5), on Fable 5.2, and on Haiku 5.5. Output shape does not depend on the underlying model because the Skill's job is structured retrieval or rule evaluation, not multi-dimension analysis. Also produce correct-shape output on Opus 5 / Sonnet 5 (fallback-graceful) and Sonnet 4.6 (legacy-graceful).
 
 **Tier 2 — Sonnet-graceful (7 Skills).** Designed against Opus 5.5 + Sonnet 5.5 dual-primary. Runs on Haiku 5.5 at `high` effort with less depth on multi-dimensional analysis; fallback-graceful on Opus 5 / Sonnet 5; legacy-graceful on Sonnet 4.6. Start at the model's default effort (`medium` on Opus 5.5 and Sonnet 5.5 in Claude Code; `high` for Sonnet 5.5 on the Claude API) and re-run an effort sweep on your own evals rather than carrying a setting over. On Fable 5.2 the default is `high`; step down to `medium` where the work holds.
 
@@ -200,6 +200,7 @@ These Skills produce artifacts that travel between conversations and chat-Projec
 | Skill | Tier | Surface | What It Does |
 |---|---|---|---|
 | `project-brief` | T1 | Chat | Generates a structured Project Brief — extracts goals, architecture, knowledge file inventory, Custom Instructions summary, Memory contents, current state, and key decisions from a Claude Project. Briefs serve as uploadable context for cross-Project work. |
+| `file-transport` | T1 | Both ⇄ | Moves files between chat and a machine chat cannot read as verified zips: a pull command chat writes, a bundle with a digest manifest, and a transport pack at the end of each Claude Code session. Every file is checked by LF-normalized SHA-256. |
 | `session-handoff` | T1 | Chat | Produces structured XML session continuation documents. Captures active work streams, decisions with rationale, uploaded file content, conversation knowledge, and open items into an ingestion-optimized handoff file. |
 
 ### Cross-Boundary Triggers
@@ -253,7 +254,7 @@ Specialized identity, reasoning, and output approaches tuned for specific profes
 
 ## How Skills Compose
 
-With all 27 installed, Skills compose naturally around the work — chat-side or code-side. Keyword phrases trigger the right combination automatically.
+With all 28 installed, Skills compose naturally around the work — chat-side or code-side. Keyword phrases trigger the right combination automatically.
 
 | You Say | What Happens |
 |---|---|

@@ -1,8 +1,8 @@
 {
   "name": "rootnode-code",
   "displayName": "root.node Code",
-  "version": "6.2.0",
-  "description": "Design and maintain Claude Code environments: environment design and remediation, repository hygiene scanning, plus a migration guard and a bounded test-evidence Stop hook.",
+  "version": "6.3.0",
+  "description": "Design and maintain Claude Code environments: environment design and remediation, repository hygiene scanning, verified file transport between chat and a repo, plus a migration guard and a bounded test-evidence Stop hook.",
   "author": {
     "name": "Drayline LLC",
     "url": "https://rootnode.design"
@@ -13,6 +13,7 @@
     "claude-code",
     "environment-design",
     "hooks",
+    "file-transport",
     "repo-hygiene"
   ]
 }

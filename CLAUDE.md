@@ -6,7 +6,7 @@ Project-scoped CLAUDE.md for the rootnode-skills repository. Overrides `~/.claud
 
 ## Mission
 
-Public plugin marketplace for the root.node ecosystem. The 27 Skills ship in six plugins under `plugins/`, listed by `.claude-plugin/marketplace.json`; merging a raised `plugin.json` version to `main` publishes it, and GitHub releases at `github.com/drayline/rootnode-skills` record each version. Substantive work in this repo (release builds, audits, hygiene sweeps, KF sync operations) happens via **session prompts** — each session prompt carries its own identity, scope authorization, halt triggers, and work queue.
+Public plugin marketplace for the root.node ecosystem. The 28 Skills ship in six plugins under `plugins/`, listed by `.claude-plugin/marketplace.json`; merging a raised `plugin.json` version to `main` publishes it, and GitHub releases at `github.com/drayline/rootnode-skills` record each version. Substantive work in this repo (release builds, audits, hygiene sweeps, KF sync operations) happens via **session prompts** — each session prompt carries its own identity, scope authorization, halt triggers, and work queue.
 
 This CLAUDE.md provides repo-level governance that applies to ALL sessions. Session prompts override these defaults for the session's specific scope.
 

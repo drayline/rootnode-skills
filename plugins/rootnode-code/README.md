@@ -6,6 +6,7 @@
 
 - `cc-design`
 - `repo-hygiene`
+- `file-transport`
 
 In Claude Code these list as `/rootnode-code:<skill>`.
 

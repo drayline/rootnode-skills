@@ -18,7 +18,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.1.0"
+  version: "6.2.0"
   predecessor: "rootnode-session-handoff v5.0.0"
   original-source: "Seed-project methodology synthesis + rootnode-session-handoff v1.0 source"
   discipline_post: phase-32
@@ -40,7 +40,7 @@ These are gates. Each runs every handoff; skipping any produces a broken artifac
 
 - **Knowledge-file deltas are never silent.** Every handoff evaluates what the session learned that belongs in a knowledge file and emits drop-in KF blocks — or states `KF deltas this session: none — confirmed`. Absence is a deliberate, stated output, never an omission. This is the v2.0 headline: context gained in a session must reach the KFs, not evaporate.
 - **Decisions carry rationale.** A decision logged as "chose X" forces the next session to follow blindly or re-derive. Capture the why and the implications. This is the #1 continuity failure.
-- **The completeness gate runs before emit.** Verify every stream, decision, KF-delta evaluation, load list, carry-forward inheritance, and the starter prompt before finalizing. The gate is the backstop against silent drops.
+- **The completeness gate runs before emit.** Verify every stream, decision, KF-delta evaluation, load list (each repo or workstation file the next steps read has a route: a named pack or a pull command in the handoff), carry-forward inheritance, and the starter prompt before finalizing. The gate is the backstop against silent drops.
 - **Output is markdown.** Always. Structured markdown parses reliably and stays human-readable for direct review. Preserve the section schema and the status vocabulary; never substitute freeform structure.
 - **Each handoff is a snapshot, not a log.** Continuing from a prior handoff replaces it. Unresolved items and pending KF deltas carry forward explicitly through the ledger. The document never grows by appending.
 
@@ -93,7 +93,7 @@ KF deltas and open items each carry a `status` (`pending` / `applied` / `resolve
 
 ## Files to load next conversation
 
-Distinct from project knowledge files (loaded into the Project, not the chat) and from per-source re-upload flags. List the conversation files needed to resume, split by track and by necessity — a "required to continue (all tracks)" group plus per-track groups marking each file required or optional. Derive from each track's next steps: which files do those steps depend on? Format: `references/handoff-template.md`.
+Distinct from project knowledge files (loaded into the Project, not the chat) and from per-source re-upload flags. List the conversation files needed to resume, split by track and by necessity — a "required to continue (all tracks)" group plus per-track groups marking each file required or optional. Derive from each track's next steps: which files do those steps depend on? A file in a repo or on a machine chat cannot read is listed by repo path with its LF digest and its route. Format: `references/handoff-template.md`.
 
 ## Chat echo
 

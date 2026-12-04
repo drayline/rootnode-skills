@@ -195,6 +195,17 @@ The conversation files needed to resume — distinct from project knowledge file
 
 Derive from each track's next steps: which files do those steps depend on? The "required (all tracks)" group holds what every resumption needs (a governing spec, the handoff itself). This list is what the chat echo reproduces.
 
+**Repo and workstation files.** When the next session needs a file that lives in a repo or on a machine that chat cannot read, list it by repo-relative path with its LF digest (SHA-256 of the bytes with every CR byte removed; first 12 hex characters), and say how it arrives: in a named transport pack, or by a pull command. When the file is not in the last pack, write the full pull command in this section and echo it in the chat with the starter prompt. The command runs from the repo root and names exact repo paths:
+
+```powershell
+# Contents: <file: what it is>; <folder: what it holds, from listing X>
+Set-Location "<repo root>"
+tar.exe -a -c -f "<download folder>\<name>.zip" "<repo/relative/file>" "<repo/relative/folder>"
+tar.exe -t -f "<download folder>\<name>.zip"
+```
+
+Never name a folder that can hold access values. Check each file that the first two steps of the continuation plan read against this rule before emitting. The `file-transport` Skill (plugin `rootnode-code`), when installed, holds the full method and the fallback when `tar.exe` is missing.
+
 ### Continuation plan
 
 ```

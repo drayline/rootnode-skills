@@ -1,0 +1,4 @@
+# Shell scripts under audit/ stay LF on every checkout. Without this rule a Windows checkout
+# with core.autocrlf=true writes them with CRLF, and bash then fails on the CR bytes.
+# Skill and plugin shell scripts have their own rule in plugins/rootnode-code/.gitattributes.
+audit/**/*.sh text eol=lf

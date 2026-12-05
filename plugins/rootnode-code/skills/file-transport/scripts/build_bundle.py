@@ -2,13 +2,17 @@
 
 Step 1, the manifest:
   python3 -I build_bundle.py manifest <staging root> <manifest path> <repo path> [...] [--expect <repo path>=<64 hex> ...]
-Writes the manifest of LF digests and prints its digest. Put that digest and the
-checker's digest in the run prompt (gate G0) before step 2.
+Writes the manifest of LF digests and prints its digest. The run prompt holds that digest
+and the checker's digest (gate G0).
+  Form A (the prompt travels in the bundle): write the prompt before step 2 and pass it
+  with --unlisted.
+  Form B (the operator pastes the prompt): run step 2 first, then write the prompt with
+  the manifest digest, the checker's digest and the zip SHA-256.
 
 Step 2, the zip:
   python3 -I build_bundle.py zip <staging root> <out.zip> <manifest path> [--unlisted <repo path> ...]
 Refuses when a shipped file changed after step 1. Zips the shipped files, the manifest and
-each unlisted file (the run prompt, when it travels in the bundle), and prints the zip SHA-256.
+each unlisted file (the run prompt in form A), and prints the zip SHA-256.
 
 --expect rows go after the line "# expected, not shipped": the gate checks them in the repo,
 and step 2 does not zip them. Use them for control files the session may change and for

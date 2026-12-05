@@ -11,9 +11,13 @@ device can read directly.
 
 ## 1a. Evidence status (v1.0)
 The bundle and pack legs were in repeated use in one project from 2026-11-19 to 2026-12-03.
-The pull leg was observed once (2026-12-03, built with `Compress-Archive`). The `tar.exe` pull
-template (6.1) was not observed before v1.0. Delivery form B (section 4) was first used for the
-release that shipped this method (2026-12-04). A Gate 2 override is recorded for the pull leg. Raise the status here when a project reports a clean run.
+The pull leg was observed once before v1.0 (2026-12-03, built with `Compress-Archive`). The
+`tar.exe` pull template (6.1) was observed once: 2026-12-05, bsdtar 3.8.9 on Windows, two files;
+the zip stored repo-relative paths with forward slashes, both LF digests matched the repo, and
+both files arrived with CRLF line endings. Delivery form B (section 4) was first used for the
+release that shipped this method (2026-12-04). Form A with the shipped scripts is covered by the
+script tests only. A Gate 2 override is recorded for the pull leg. Raise the status here when a
+project reports a clean run.
 
 ## 2. Terms
 | Term | Meaning |
@@ -100,7 +104,9 @@ Expand-Archive -Path "<download folder>\<bundle>.zip" -DestinationPath "<repo ro
 
 ### 6.3 Chat: receive a zip
 Run `python3 -I scripts/receive_zip.py <zip> <new empty folder>`. It refuses unsafe entry paths, turns `\` into `/`,
-and prints the 12-hex LF digest and path of each file.
+and prints the 12-hex LF digest and path of each file. It also refuses two entries whose names differ only
+by letter case (`DUPLICATE`) and a file whose name is also a folder of another entry (`PREFIX`), because
+one of the two would be lost on a case-insensitive file system. A refusal writes nothing.
 Compare each printed digest with the expected value. A mismatch is a finding before any analysis.
 
 ### 6.4 Chat: build a bundle
@@ -118,7 +124,7 @@ State the zip SHA-256 and the prompt digest in the delivery. In form B the promp
 after step 2 and carries the zip SHA-256, so the session can find the bundle by digest.
 With expected rows, run G1 in two parts: before placement, on the manifest cut at the
 `# expected, not shipped` line (the shipped files in the extract folder); after placement, on
-the whole manifest from the repo root (the end state).
+the whole manifest from the repo root (the end state). Section 6.5 has the commands.
 
 ### 6.5 Gates G0 and G1 in a run prompt (bash in Claude Code)
 ```bash
@@ -128,6 +134,15 @@ bash tools/check_manifest.sh prompts/<run>.manifest
 ```
 Halts: G0 DIFF → stop before any script. G1 MISMATCH or MISSING → stop; the files on disk are
 not the reviewed ones.
+
+When the manifest has expected rows, the bundle is extracted to a folder outside the repo and G1
+runs in two parts (6.4). Run G0 on the manifest in the extract folder, then:
+```bash
+T=$(mktemp -d)
+sed '/^# expected, not shipped$/,$d' "<extract folder>/prompts/<run>.manifest" > "$T/cut.manifest"
+(cd "<extract folder>" && bash "<repo root>/tools/check_manifest.sh" "$T/cut.manifest")  # part 1, before placement
+bash tools/check_manifest.sh prompts/<run>.manifest  # part 2, from the repo root, after placement
+```
 
 ### 6.6 Manifest checker (`scripts/check_manifest.sh`; copy it into the repo as a tool)
 Reads "<sha256>  <path>" lines; skips blank and `#` lines; digest = `tr -d '\r' < file | sha256sum`;
@@ -176,6 +191,8 @@ in the session's last lines.
 | Org content constraints | |
 
 ## 9. Audit checks (repo-hygiene, project-audit)
+`repo-hygiene` runs checks 1 to 3 in its Cat 13 (`rootnode-code` 6.3.1 and later). Checks 4 to 6
+are chat-side; no audit Skill carries them yet, so run them by hand.
 1. The repo has the pack tool, the manifest checker, and a gated end step, and its controls name them.
 2. No transport zip is inside the repo; the transport folder is outside it.
 3. The last pack's manifest checks clean against the zip.

@@ -102,3 +102,12 @@ Catalog cut per `design/root_DESIGN_file_transport.md` (locked 2026-12-03). Rele
 - rootnode-governance 6.2.0 — session-handoff: repo and workstation files listed by path, LF digest and route; pull template in the handoff template; completeness-gate clause
 - `generate_release_notes.py` — a Skill with no `metadata.predecessor` is listed as new
 - Catalog surfaces — README (Skill table row, Tier 1 count 13 → 14, Skill counts 27 → 28), repo `CLAUDE.md` mission count, audit artifacts under `audit/build-artifacts/file-transport/`
+
+## rootnode-code 6.3.1 — file-transport fixes (`fix/rootnode-code-6.3.1`)
+
+Single-plugin cut (playbook §1.5) per `design/root_DESIGN_rootnode_code_6_3_1.md` (locked 2026-12-05). Release shape: one per-plugin release `rootnode-code/v6.3.1` (`--latest=false`); no umbrella, no catalog regeneration. No knowledge file changes.
+
+- file-transport 6.3.1 — SKILL.md and the `build_bundle.py` docstring state the bundle steps in order for form A and form B; `receive_zip.py` compares names case-folded and refuses a file that is also a folder of another entry (`PREFIX`); `references/method.md` §6.5 gains the two-part G1 commands, §1a records the first `tar.exe` pull, §9 names which Skill runs which check; the method stays v1.0
+- cc-design 6.3.1 — `cc-delegation-patterns.md`: headless reviewer rule (`--allowedTools`, single commands) in §4; a `blocked` digest return says which case it is in §3
+- repo-hygiene 6.3.1 (from 6.2.0) — Cat 13 conditional "File transport" scan item (method §9 checks 1 to 3), three gap types
+- Catalog surfaces — root `.gitattributes` (`audit/**/*.sh` stay LF); `audit/v6_2-release/rootnode-code-6_3_1/` (17-case script tests, record manifest, KF update blocks, release-notes config); `release-notes/rootnode-code-v6.3.1.md`

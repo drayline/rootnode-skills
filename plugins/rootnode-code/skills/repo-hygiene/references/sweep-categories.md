@@ -349,17 +349,19 @@ F-12.{n}  [risk: medium|high]  [confidence: high|medium|low]
 - **SHIP_MANIFEST.md:** verify presence for projects in distribution stage.
 - **halt_notes/:** verify directory exists for projects with autonomous execution surfaces.
 - **Additive evolution markers:** scan for explicit additive vs. destructive change markers in change_log entries.
+- **File transport** (run only when the repo's controls name a transport pack, a pack tool or a manifest checker; otherwise skip without a finding). Three checks: (1) the pack tool, the manifest checker and a gated session-end step exist, and CLAUDE.md or the settings name each of them; (2) no transport zip is tracked or present inside the repo (`git ls-files '*.zip'` and an untracked scan), and the transport folder the controls name is outside the repo; (3) when that folder is readable, the newest pack's `PACK_MANIFEST.txt` checks clean against the files in the zip, by LF digest (SHA-256 of the bytes with every CR byte removed). When the folder is not readable, record check 3 as not run; do not report a pass. These are audit checks 1 to 3 of the `file-transport` method (`references/method.md` §9, if that Skill is available). Checks 4 to 6 of that list are chat-side (project instructions, User Preferences, the last handoff) and are outside this Skill.
 
 **Expected finding format.**
 ```
 F-13.{n}  [risk: medium]  [confidence: high|medium]
-  Gap type: <test-backstop | orchestrator | change-log | ship-manifest | halt-notes | additive-markers>
+  Gap type: <test-backstop | orchestrator | change-log | ship-manifest | halt-notes | additive-markers | transport-tooling | transport-zip-in-repo | transport-pack-manifest>
   Recommended action: <route to REMEDIATE>
 ```
 
 **Confidence calibration.**
 - `high` — discipline file or directory is provably absent.
 - `medium` — file is present but the discipline isn't being practiced (e.g., change_log exists but is stale).
+- File transport: `high` for a tool the controls name that is absent, a zip inside the repo, or a MISMATCH or MISSING line from the pack manifest; `medium` for a tool that exists but that no control names.
 
 **Maps to canonical.** Verification-before-completion absent: `root_AGENT_ANTI_PATTERNS.md §4.11`. Discipline practices: `root_CC_ENVIRONMENT_GUIDE.md` discipline section.
 

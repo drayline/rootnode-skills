@@ -18,7 +18,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.3.1"
+  version: "6.4.0"
   original-source: "File-transport method v1.0, from production use 2026-11-19 to 2026-12-03; build methodology per root_SKILL_BUILD_DISCIPLINE.md"
   discipline_post: phase-32
 ---
@@ -44,7 +44,7 @@ Move files between chat and a machine that chat cannot reach, quickly, completel
 |---|---|---|---|
 | Pull zip | machine → chat | An operator command that chat writes (`references/method.md` §6.1) | Chat: LF digests against known values, else recorded as the baseline |
 | Bundle | chat → machine | Chat, with `scripts/build_bundle.py` | The session: gates G0 and G1 before any work (§6.5) |
-| Transport pack | machine → chat | The repo's pack tool, at session end (§6.7) | Chat: every file against the pack manifest and the report digests |
+| Transport pack | machine → chat | The repo's pack tool (`scripts/pack_session.py` or the repo's own), at session end (§6.7) | Chat: every file against the pack manifest and the report digests |
 
 ## How to use it
 
@@ -54,7 +54,7 @@ Move files between chat and a machine that chat cannot reach, quickly, completel
 
 **Chat reviews a session.** Check the pack against its manifest. Read the report's tool output before its prose. If the review needs a file the pack does not carry, write one pull command and wait.
 
-**A repo adopts the method.** Copy `scripts/check_manifest.sh` into the repo. Build a pack tool to §6.7 with the project's allowlist and never-pack folders. Put the session-start and session-end steps in the repo's controls. Fill the parameter block (§8) in the project's instructions. Run the audit checks (§9).
+**A repo adopts the method.** Copy `scripts/check_manifest.sh` and `scripts/pack_session.py` into the repo as tools. Write the pack command with the project's include list and never-pack folders (§6.7). Put the session-start and session-end steps in the repo's controls. Fill the parameter block (§8) in the project's instructions. Run the audit checks (§9).
 
 **A handoff is written.** Each repo file the next session reads is listed by repo path, LF digest and route: a named pack, or a pull command written in full. `session-handoff` carries this rule when it is installed.
 
@@ -70,5 +70,6 @@ Paths, tool names, the operator shell and org limits differ by project and live 
 | `scripts/receive_zip.py` | Chat side: receive any uploaded zip. |
 | `scripts/build_bundle.py` | Chat side: step 1 writes the manifest; step 2 builds the zip (form A: after the prompt holds the manifest digest; form B: before the prompt is written). |
 | `scripts/check_manifest.sh` | Repo side: gate G1. Copy into the repo as a tool. |
+| `scripts/pack_session.py` | Repo side: builds the transport pack at session end. Copy into the repo as a tool. |
 
 *End of SKILL.md.*

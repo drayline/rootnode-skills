@@ -23,6 +23,8 @@ Config file must define (as module-level names):
                           version  — must equal the plugin's plugin.json version
                           summary  — one line, printed in the run log
                           changes  — list of change bullets (strings, no "- ")
+                          new_skills — optional list of Skill names this release
+                                     adds; only these get "new" in the Was column
     EXPECTED_COUNT    — int, the number of notes the run must write
 
 Read from the repo, not the config:
@@ -30,8 +32,9 @@ Read from the repo, not the config:
     plugins/<name>/skills/*/SKILL.md          — name, metadata.version and
                                                 metadata.predecessor
                                                 ("rootnode-<name> v<prior>"; absent
-                                                for a Skill first built after v6.0,
-                                                listed as new)
+                                                for a Skill first built after v6.0:
+                                                "new" when the config names it in
+                                                new_skills, else a dash)
 
 Output:
     One file per plugin at <out-dir>/<plugin>-v<version>.md
@@ -147,14 +150,15 @@ def read_frontmatter(skill_md: Path) -> dict:
     return out
 
 
-def skill_rows(plugin: str) -> list:
+def skill_rows(plugin: str, new_skills=()) -> list:
     rows = []
     for skill_md in sorted((PLUGINS_DIR / plugin / "skills").glob("*/SKILL.md")):
         fm = read_frontmatter(skill_md)
         if fm["name"] != skill_md.parent.name:
             fail(f"{skill_md} name {fm['name']!r} != folder {skill_md.parent.name!r}")
         if "predecessor" not in fm:
-            rows.append(f"| `{plugin}:{fm['name']}` | new | {fm['version']} |")
+            was = "new" if fm["name"] in new_skills else "—"
+            rows.append(f"| `{plugin}:{fm['name']}` | {was} | {fm['version']} |")
             continue
         m = PREDECESSOR.match(fm["predecessor"])
         if not m or m.group("name") != fm["name"]:
@@ -188,7 +192,7 @@ def main():
         manifest = read_manifest(p["name"])
         if manifest["version"] != p["version"]:
             fail(f"{p['name']}: config version {p['version']} != plugin.json {manifest['version']}")
-        rows = skill_rows(p["name"])
+        rows = skill_rows(p["name"], p.get("new_skills", ()))
         body = TEMPLATE.format(
             display=manifest["displayName"], version=manifest["version"],
             description=manifest["description"], catalog_label=catalog_label,

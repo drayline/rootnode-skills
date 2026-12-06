@@ -1,0 +1,137 @@
+"""Build a transport pack: one zip of named repo files plus one session report (method section 6.7).
+
+Run from the repo root, as the step before the commit:
+  python3 -I pack_session.py --out <folder outside the repo> --include <path or glob> [...]
+      [--never <folder> ...] [--report <file> | --report-dir <folder>] [--max-bytes <n>] [--name <prefix>]
+
+--include     A repo-relative file, folder or glob ("**" crosses folders). Repeat it. This is the
+              allowlist: nothing else is packed.
+--never       A repo-relative folder that must never be packed (data, work files). Repeat it.
+              ".git" is always on this list. An include that reaches a never folder, or a file
+              whose name marks access values (.env, *.pem, *.key, credentials.json,
+              settings.local.json), stops the run with exit 2 and writes nothing.
+--report      The session report: a repo-relative path, or a full path outside the repo
+              (stored under _report/).
+--report-dir  Take the newest *.md in this folder as the report.
+--max-bytes   Size cap for one file (default 1000000). A larger file is skipped.
+--name        Zip name prefix (default: the repo folder name).
+
+Writes <out>/<prefix>_pack_<UTC time>Z.zip. PACK_MANIFEST.txt at the zip root holds a header
+line (tool version, UTC time, git head, file count) and one "<sha256>  <path>" line per file;
+the digest is the LF digest (SHA-256 of the bytes with every CR byte removed).
+Prints one PACK line and one SUMMARY line.
+Exit 0: complete. Exit 1: the pack was written, but the report is missing or a file was skipped.
+Exit 2: refused, nothing written.
+"""
+import argparse, fnmatch, glob, hashlib, os, subprocess, sys, time, zipfile
+
+VERSION = '1.0'
+SECRET = ('.env', '.env.*', '*.pem', '*.key', 'credentials.json', 'settings.local.json')
+
+
+def refuse(msg):
+    print(msg)
+    raise SystemExit(2)
+
+
+def rel_ok(rel):
+    parts = rel.split('/')
+    return not (rel[:1] == '/' or '\\' in rel or ':' in parts[0] or any(p in ('', '.', '..') for p in parts))
+
+
+def lf(data):
+    return hashlib.sha256(data.replace(b'\r', b'')).hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--include', action='append', default=[])
+    ap.add_argument('--never', action='append', default=[])
+    ap.add_argument('--report')
+    ap.add_argument('--report-dir')
+    ap.add_argument('--max-bytes', type=int, default=1000000)
+    ap.add_argument('--name')
+    try:
+        a = ap.parse_args()
+    except SystemExit:
+        refuse(__doc__)
+    root = os.path.realpath(os.getcwd())
+    out = os.path.realpath(a.out)
+    if out == root or out.startswith(root + os.sep):
+        refuse('OUT INSIDE REPO ' + a.out)
+    if not a.include:
+        refuse('NO INCLUDE')
+    never = ['.git'] + [n.strip('/') for n in a.never]
+    for rel in a.include + never:
+        if not rel_ok(rel):
+            refuse('BAD PATH ' + rel)
+
+    files, skipped = set(), []
+    for inc in a.include:
+        hits = glob.glob(inc, recursive=True) if any(c in inc for c in '*?[') else ([inc] if os.path.lexists(inc) else [])
+        found = set()
+        for h in hits:
+            if os.path.isdir(h) and not os.path.islink(h):
+                for d, _, names in os.walk(h):
+                    found.update(os.path.join(d, n) for n in names)
+            else:
+                found.add(h)
+        if not found:
+            skipped.append('nomatch ' + inc)
+        files.update(f.replace(os.sep, '/') for f in found)
+
+    packed, total = [], 0
+    for rel in sorted(files):
+        for n in never:
+            if rel == n or rel.startswith(n + '/'):
+                refuse('NEVER ' + rel)
+        if any(fnmatch.fnmatch(rel.rsplit('/', 1)[-1], s) for s in SECRET):
+            refuse('NEVER ' + rel)
+        if os.path.islink(rel) or not os.path.isfile(rel):
+            skipped.append('notfile ' + rel)
+        elif os.path.getsize(rel) > a.max_bytes:
+            skipped.append('size ' + rel)
+        else:
+            packed.append((rel, rel))
+            total += os.path.getsize(rel)
+
+    report = a.report
+    if a.report_dir and not report:
+        cands = sorted(glob.glob(os.path.join(a.report_dir, '*.md')), key=os.path.getmtime)
+        report = cands[-1] if cands else None
+    has_report = bool(report) and os.path.isfile(report)
+    if has_report:
+        full = os.path.realpath(report)
+        if full.startswith(root + os.sep):
+            arc = os.path.relpath(full, root).replace(os.sep, '/')
+        else:
+            arc = '_report/' + os.path.basename(full)
+        if arc not in [p for p, _ in packed]:
+            packed.append((arc, full))
+            total += os.path.getsize(full)
+
+    try:
+        head = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'none'
+    except OSError:
+        head = 'none'
+    stamp = time.strftime('%Y%m%d-%H%M%S', time.gmtime())
+    name = '%s_pack_%sZ.zip' % (a.name or os.path.basename(root), stamp)
+    lines = ['# pack_session %s utc=%sZ head=%s files=%d' % (VERSION, stamp, head, len(packed))]
+    os.makedirs(out, exist_ok=True)
+    with zipfile.ZipFile(os.path.join(out, name), 'w', zipfile.ZIP_DEFLATED) as z:
+        for arc, src in packed:
+            with open(src, 'rb') as f:
+                data = f.read()
+            z.writestr(arc, data)
+            lines.append('%s  %s' % (lf(data), arc))
+        z.writestr('PACK_MANIFEST.txt', '\n'.join(lines) + '\n')
+    for s in skipped:
+        print('SKIP ' + s)
+    print('PACK file=%s folder=%s' % (name, out))
+    print('SUMMARY pack files=%d bytes=%d skipped=%d report=%s' % (len(packed), total, len(skipped), 'yes' if has_report else 'no'))
+    raise SystemExit(0 if has_report and not skipped else 1)
+
+
+if __name__ == '__main__':
+    main()

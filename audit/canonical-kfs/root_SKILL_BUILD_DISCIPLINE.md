@@ -408,7 +408,7 @@ The install discipline:
 
 The successor's frontmatter carries `metadata.predecessor: "{predecessor-name} v{version}"` for traceability. This makes the inheritance lineage machine-readable and supports future audit: "which Skills are evolution lineages from a v1, and which are fresh builds?"
 
-A Skill first built after v6.0 has no predecessor and carries no `metadata.predecessor` field; `generate_release_notes.py` lists it as new. First case: `file-transport` in `rootnode-code` 6.3.0 (catalog v6.2, 2026-12-03).
+A Skill first built after v6.0 has no predecessor and carries no `metadata.predecessor` field; `generate_release_notes.py` lists it as new in the release whose config names it in `new_skills`, and with a dash in later releases. First case: `file-transport` in `rootnode-code` 6.3.0 (catalog v6.2, 2026-12-03).
 
 ### 6.4 When the rename rule does NOT apply
 

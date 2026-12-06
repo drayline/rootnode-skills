@@ -111,3 +111,12 @@ Single-plugin cut (playbook §1.5) per `design/root_DESIGN_rootnode_code_6_3_1.m
 - cc-design 6.3.1 — `cc-delegation-patterns.md`: headless reviewer rule (`--allowedTools`, single commands) in §4; a `blocked` digest return says which case it is in §3
 - repo-hygiene 6.3.1 (from 6.2.0) — Cat 13 conditional "File transport" scan item (method §9 checks 1 to 3), three gap types
 - Catalog surfaces — root `.gitattributes` (`audit/**/*.sh` stay LF); `audit/v6_2-release/rootnode-code-6_3_1/` (17-case script tests, record manifest, KF update blocks, release-notes config); `release-notes/rootnode-code-v6.3.1.md`
+
+## Catalog v6.3 — pack tool and transport audit checks (`release/v6.3`)
+
+Catalog cut per `design/root_DESIGN_catalog_v6_3.md` (locked 2026-12-06). Release shape: two per-plugin releases (`rootnode-projects/v6.2.0`, `rootnode-code/v6.4.0`) and the umbrella `catalog-v6.3`; the other four plugins keep their versions. One knowledge file synced through `design/staging-kf/` (SBD §6.3).
+
+- rootnode-code 6.4.0 — file-transport: new script `pack_session.py` (include list, never folders, one report, `PACK_MANIFEST.txt`, refusals with nothing written); `references/method.md` v1.1 (§6.7 documents the tool, §8 names it, §9 gives each audit check a home); cc-design and repo-hygiene stay 6.3.1
+- rootnode-projects 6.2.0 — project-audit: conditional file-transport parameter-block check (method §9 check 4); global-audit: conditional User Preferences trigger-line check (check 5); the other five Skills keep 6.1.0
+- `generate_release_notes.py` — a Skill with no `metadata.predecessor` gets "new" only when the config names it in `new_skills`; otherwise a dash
+- Catalog surfaces — README version badge; `audit/v6_3-release/` (15-case pack tests, record manifest, KF update blocks, release-notes config); `release-notes/` (two plugin notes, `catalog-v6.3.md`)

@@ -1,7 +1,8 @@
-# File-transport method — v1.0 (2026-12-03)
+# File-transport method — v1.1 (2026-12-06)
 
 Reference for the `file-transport` Skill. Section numbers are stable: other Skills and project
-parameter blocks cite them.
+parameter blocks cite them. Changes in v1.1: the pack tool ships as `scripts/pack_session.py`
+(6.7, 8), and each audit check has a home (9). No rule changed.
 
 ## 1. Purpose and scope
 Move files between chat and a machine that chat cannot reach (a workstation, a local repo, a
@@ -9,14 +10,15 @@ Claude Code session) quickly, completely, and with proof that each file is the e
 Use it in every project with a repo or a workstation. Not for files that a connector or a linked
 device can read directly.
 
-## 1a. Evidence status (v1.0)
+## 1a. Evidence status (v1.1)
 The bundle and pack legs were in repeated use in one project from 2026-11-19 to 2026-12-03.
 The pull leg was observed once before v1.0 (2026-12-03, built with `Compress-Archive`). The
 `tar.exe` pull template (6.1) was observed once: 2026-12-05, bsdtar 3.8.9 on Windows, two files;
 the zip stored repo-relative paths with forward slashes, both LF digests matched the repo, and
 both files arrived with CRLF line endings. Delivery form B (section 4) was first used for the
 release that shipped this method (2026-12-04). Form A with the shipped scripts is covered by the
-script tests only. A Gate 2 override is recorded for the pull leg. Raise the status here when a
+script tests only. `scripts/pack_session.py` is covered by its script tests only: no project
+has run it. A Gate 2 override is recorded for the pull leg. Raise the status here when a
 project reports a clean run.
 
 ## 2. Terms
@@ -149,13 +151,24 @@ Reads "<sha256>  <path>" lines; skips blank and `#` lines; digest = `tr -d '\r' 
 prints one OK, MISMATCH, or MISSING line per entry, then `SUMMARY ok=N mismatch=N missing=N`;
 exits 0 only when every entry exists and matches.
 
-### 6.7 Pack tool (repo tool, behavior)
-One command, run from the repo root, as the step before the commit. Allowlist of control files
-and folders; a never-list of data folders; one session report (named, or the newest); a size cap
-per file. Writes the zip outside the repo (a transport folder beside the repo). PACK_MANIFEST.txt
-at the zip root: a header line (tool version, UTC time, git head, file count), then LF digest lines.
+### 6.7 Pack tool (`scripts/pack_session.py`; copy it into the repo as a tool)
+```bash
+python3 -I tools/pack_session.py --out "<transport folder outside the repo>" \
+  --include CLAUDE.md --include tools --include "prompts/*.md" \
+  --never <data folder> --report-dir <report folder>
+```
+One command, run from the repo root, as the step before the commit. `--include` is the allowlist
+of control files and folders (a file, a folder or a glob); `--never` names data folders; the
+report is one file (`--report`) or the newest `*.md` in a folder (`--report-dir`); `--max-bytes`
+is the size cap per file. Writes the zip outside the repo (a transport folder beside the repo).
+PACK_MANIFEST.txt at the zip root: a `#` header line (tool version, UTC time, git head, file
+count), then LF digest lines, so `check_manifest.sh PACK_MANIFEST.txt` checks an extracted pack.
 Prints one `PACK file=<name> folder=<folder>` line and one `SUMMARY pack files=N bytes=N skipped=N
-report=yes|no` line. Exits non-zero when the report is missing or a file was skipped.
+report=yes|no` line. Exit 1 when the report is missing or a file was skipped (the pack is still
+written). Exit 2, with nothing written, when the output folder is inside the repo, when an
+include reaches a never folder, or when a file name marks access values (`.env`, `*.pem`, `*.key`,
+`credentials.json`, `settings.local.json`). A repo may use its own pack tool when it gives the
+same manifest and the same two lines.
 Note: the pack is written before the commit, so its header shows the old head. The new head is
 in the session's last lines.
 
@@ -177,12 +190,12 @@ in the session's last lines.
 ## 8. Project parameters (each project's CI holds this block, filled in)
 | Parameter | Value |
 |---|---|
-| Method version | file-transport v1.0 |
+| Method version | file-transport v1.1 |
 | Repo root (full path) | |
 | Download folder (full path) | |
 | Operator shell | |
 | Archive tool for pulls | tar.exe [verify] / Compress-Archive fallback |
-| Pack tool and output folder | |
+| Pack tool and output folder | `pack_session.py` with this repo's include and never lists / |
 | Manifest checker | |
 | Session start and session end steps | |
 | Never-pack folders | |
@@ -190,9 +203,11 @@ in the session's last lines.
 | Usage figure with each pack upload | yes / no |
 | Org content constraints | |
 
-## 9. Audit checks (repo-hygiene, project-audit)
-`repo-hygiene` runs checks 1 to 3 in its Cat 13 (`rootnode-code` 6.3.1 and later). Checks 4 to 6
-are chat-side; no audit Skill carries them yet, so run them by hand.
+## 9. Audit checks
+`repo-hygiene` runs checks 1 to 3 in its Cat 13 (`rootnode-code` 6.3.1 and later). `project-audit`
+runs check 4 and `global-audit` runs check 5 (`rootnode-projects` 6.2.0 and later). Check 6 has no
+audit step: the `session-handoff` completeness gate applies it when the handoff is written. Without
+those Skills, run the checks by hand.
 1. The repo has the pack tool, the manifest checker, and a gated end step, and its controls name them.
 2. No transport zip is inside the repo; the transport folder is outside it.
 3. The last pack's manifest checks clean against the zip.

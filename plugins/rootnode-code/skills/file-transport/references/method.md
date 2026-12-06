@@ -160,14 +160,17 @@ python3 -I tools/pack_session.py --out "<transport folder outside the repo>" \
 One command, run from the repo root, as the step before the commit. `--include` is the allowlist
 of control files and folders (a file, a folder or a glob); `--never` names data folders; the
 report is one file (`--report`) or the newest `*.md` in a folder (`--report-dir`); `--max-bytes`
-is the size cap per file. Writes the zip outside the repo (a transport folder beside the repo).
+is the size cap per file, the report included. Writes the zip outside the repo (a transport folder beside the repo).
 PACK_MANIFEST.txt at the zip root: a `#` header line (tool version, UTC time, git head, file
 count), then LF digest lines, so `check_manifest.sh PACK_MANIFEST.txt` checks an extracted pack.
-Prints one `PACK file=<name> folder=<folder>` line and one `SUMMARY pack files=N bytes=N skipped=N
-report=yes|no` line. Exit 1 when the report is missing or a file was skipped (the pack is still
-written). Exit 2, with nothing written, when the output folder is inside the repo, when an
-include reaches a never folder, or when a file name marks access values (`.env`, `*.pem`, `*.key`,
-`credentials.json`, `settings.local.json`). A repo may use its own pack tool when it gives the
+Prints one `SKIP` line per skipped item, then one `PACK file=<name> folder=<folder>` line and one
+`SUMMARY pack files=N bytes=N skipped=N report=yes|no` line. Exit 1 when the report is missing or
+an item was skipped (the pack is still written). Exit 2, with nothing written, when the run is not
+started from the repo root; when the output folder is inside the repo; when a file to pack, the
+report included, is in a never folder or any `.git` folder (names compared without regard to
+letter case), has a name that marks access values (`.env`, `*.pem`, `*.key`, `credentials.json`,
+`settings.local.json`), or resolves through a link to a place outside the repo; when the zip name
+already exists; or when a file cannot be read. A repo may use its own pack tool when it gives the
 same manifest and the same two lines.
 Note: the pack is written before the commit, so its header shows the old head. The new head is
 in the session's last lines.

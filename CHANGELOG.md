@@ -120,3 +120,11 @@ Catalog cut per `design/root_DESIGN_catalog_v6_3.md` (locked 2026-12-06). Releas
 - rootnode-projects 6.2.0 — project-audit: conditional file-transport parameter-block check (method §9 check 4); global-audit: conditional User Preferences trigger-line check (check 5); the other five Skills keep 6.1.0
 - `generate_release_notes.py` — a Skill with no `metadata.predecessor` gets "new" only when the config names it in `new_skills`; otherwise a dash
 - Catalog surfaces — README version badge; `audit/v6_3-release/` (15-case pack tests, record manifest, KF update blocks, release-notes config); `release-notes/` (two plugin notes, `catalog-v6.3.md`)
+
+## Catalog v6.3 — fix after the merge (`fix/catalog-v6.3-rework`)
+
+Fix per `design/root_DESIGN_catalog_v6_3.md` section D7. PR #40 was merged before its refute findings were fixed, so `rootnode-code` 6.4.0 and `rootnode-projects` 6.2.0 were on `main` without a release. This PR replaces them with 6.4.1 and 6.2.1. Release shape for catalog v6.3: `rootnode-projects/v6.2.1`, `rootnode-code/v6.4.1` and the umbrella `catalog-v6.3`; no tag for 6.4.0 or 6.2.0.
+
+- rootnode-code 6.4.1 — file-transport: `pack_session.py` applies one guard to every file, the report included (never folders without regard to letter case, any `.git` folder, access-value names, links to outside the repo); stops when not started from the repo root; the size cap covers the report; the zip is written under a temporary name; `references/method.md` §6.7 lists the refusals and the `SKIP` lines
+- rootnode-projects 6.2.1 — global-audit: the trigger-line check starts only when a Project holds the parameter block or the user says they use the method; project-audit stays 6.2.0
+- Catalog surfaces — pack tests 15 → 23 cases; `release-notes/rootnode-code-v6.4.1.md` and `rootnode-projects-v6.2.1.md` replace the 6.4.0 and 6.2.0 notes; `release-notes/catalog-v6.3.md` links the new versions

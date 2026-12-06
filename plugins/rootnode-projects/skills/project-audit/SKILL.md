@@ -18,7 +18,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.1.0"
+  version: "6.2.0"
   predecessor: "rootnode-project-audit v5.0.1"
   original-source: "AUDIT_FRAMEWORK.md, PROJECT_OPTIMIZER.md"
 ---
@@ -183,6 +183,8 @@ Check for each of these seven structural anti-patterns. For each detected patter
 **6. The Misaligned Hierarchy** — Behavioral instructions exist in knowledge files rather than Custom Instructions, without explicit delegation from the system prompt. *Symptom:* Unpredictable adherence to behavioral rules.
 
 **7. The Blurred Layers** — Memory contains reference-depth content that belongs in knowledge files (detailed explanations, procedural steps, decision rationale). Or knowledge files contain always-relevant orientation facts that should be in Memory (current phase, active constraints, key decisions). Or the same facts appear in both layers without a clear authoritative home. *Symptom:* Wasted always-loaded context, missing orientation at conversation start, or contradictory facts across layers.
+
+**Conditional check — file-transport parameters.** Run this only when the Custom Instructions or knowledge files show that the Project works with a repo or a machine that chat cannot read (they name a transport pack, a pull zip, a bundle zip, or the file-transport method). It is not an eighth anti-pattern; report a miss as an ordinary finding. Check that the Custom Instructions hold the method's parameter block: method version, repo root, download folder, operator shell, archive tool for pulls, pack tool and output folder, manifest checker, session start and end steps, never-pack folders, the chat link to the machine, the usage-figure rule, and org content constraints. Check that the method version in the block is the current one (the `file-transport` Skill's `references/method.md` §8, if that Skill is available; otherwise ask the user which version is installed). *Symptom of a missing or stale block:* Claude guesses a repo root or a download folder, or asks for the same paths in every conversation.
 
 ### Step 4: Produce Findings
 

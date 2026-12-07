@@ -2,7 +2,7 @@ root.node catalog v6.3: `file-transport` ships its pack tool, and the two chat-s
 
 ## What's in v6.3
 
-- **Pack tool.** `rootnode-code:file-transport` now ships `pack_session.py`. A Claude Code session runs it as its last step before the commit. It packs only the files on an include list, adds one session report and a manifest of digests, and writes the zip outside the repo. It stops and writes nothing when an include reaches a never-pack folder or a file name marks access values.
+- **Pack tool.** `rootnode-code:file-transport` now ships `pack_session.py`. A Claude Code session runs it as its last step before the commit. It packs only the files on an include list, adds one session report and a manifest of digests, and writes the zip outside the repo. It stops and writes nothing when a file to pack, the report included, is in a never-pack folder or a `.git` folder, has a name that marks access values, or resolves through a link to a place outside the repo.
 - **Method v1.1.** The method reference documents the shipped tool and says which Skill runs each audit check. No rule changed. A project that holds the parameter block updates its method version to v1.1.
 - **Audit checks.** `project-audit` checks that a Project that works with a repo holds the file-transport parameter block. `global-audit` checks that User Preferences carry the trigger line. Both checks run only for a setup that uses file transport.
 - **Release notes.** A Skill is marked "new" only in the release that adds it.
@@ -23,15 +23,15 @@ GitHub auto-attaches "Source code (zip / tar.gz)" to every release; those are th
 
 ## Plugins
 
-### [rootnode-projects v6.2.0](https://github.com/drayline/rootnode-skills/releases/tag/rootnode-projects/v6.2.0)
+### [rootnode-projects v6.2.1](https://github.com/drayline/rootnode-skills/releases/tag/rootnode-projects/v6.2.1)
 
-Audit and optimize Claude Projects and the claude.ai global layer. New in 6.2.0: conditional file-transport checks in `project-audit` and `global-audit`.
+Audit and optimize Claude Projects and the claude.ai global layer. New since 6.1.0: conditional file-transport checks in `project-audit` and `global-audit`.
 
 Skills: `anti-pattern-detection`, `context-budget`, `full-stack-audit`, `global-audit`, `memory-optimization`, `project-audit`, `project-brief`.
 
-### [rootnode-code v6.4.0](https://github.com/drayline/rootnode-skills/releases/tag/rootnode-code/v6.4.0)
+### [rootnode-code v6.4.1](https://github.com/drayline/rootnode-skills/releases/tag/rootnode-code/v6.4.1)
 
-Design and maintain Claude Code environments, and move files between chat and a repo. New in 6.4.0: `file-transport` ships `pack_session.py` and method v1.1. The hooks are unchanged and stay opt-in.
+Design and maintain Claude Code environments, and move files between chat and a repo. New in 6.4.1: `file-transport` ships `pack_session.py` and method v1.1. The hooks are unchanged and stay opt-in.
 
 Skills: `cc-design`, `file-transport`, `repo-hygiene`.
 

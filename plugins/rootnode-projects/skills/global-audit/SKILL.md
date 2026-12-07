@@ -18,7 +18,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.2.0"
+  version: "6.2.1"
   predecessor: "rootnode-global-audit v5.0.1"
   original-source: "PROJECT_OPTIMIZER.md, AUDIT_FRAMEWORK.md, OPTIMIZATION_REFERENCE.md"
 ---
@@ -129,7 +129,7 @@ The eight failure modes:
 
 If the user provides Custom Instructions from 3+ Projects, also run **Cross-Project Pattern Analysis** — the comparative methodology that identifies behavioral patterns repeated across Projects. See `references/evolutionary-pathways.md` for the analysis steps.
 
-**Conditional check — file-transport trigger.** Run this only when the installed Skills include `file-transport`, or a Project's Custom Instructions hold a file-transport parameter block. It is not a ninth cross-layer failure mode; report a miss as a Minor finding. Check that User Preferences carry one line that tells Claude to move files for a repo or machine it cannot read as zips by the file-transport method, and that the line is scoped to that case, so a repo Claude can read directly is read directly. Quote the line, or state that it is absent.
+**Conditional check — file-transport trigger.** Run this only when a Project's Custom Instructions hold a file-transport parameter block, or the user says that they move files to a repo or machine by the file-transport method. An installed `file-transport` Skill alone does not start it. It is not a ninth cross-layer failure mode; report a miss as a Minor finding. Check that User Preferences carry one line that tells Claude to move files for a repo or machine it cannot read as zips by the file-transport method, and that the line is scoped to that case, so a repo Claude can read directly is read directly. Quote the line, or state that it is absent.
 
 ### Stage 3: Prescribe
 

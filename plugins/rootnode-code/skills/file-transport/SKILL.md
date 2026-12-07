@@ -18,7 +18,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: rootnode
-  version: "6.4.0"
+  version: "6.4.1"
   original-source: "File-transport method v1.0, from production use 2026-11-19 to 2026-12-03; build methodology per root_SKILL_BUILD_DISCIPLINE.md"
   discipline_post: phase-32
 ---

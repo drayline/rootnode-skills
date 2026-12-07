@@ -46,18 +46,21 @@ pack "$T/o11" --include CLAUDE.md --report-dir data --never data; [ $? -eq 2 ] &
 pack "$T/o12" --include CLAUDE.md --include data --never DATA --report-dir reports; [ $? -eq 2 ] && grep -q '^NEVER data/' "$T/last.out" && [ ! -e "$T/o12" ]; ok $? "a never folder is matched without regard to letter case"
 pack "$T/o13" --include vendor --report-dir reports; [ $? -eq 2 ] && grep -q '^NEVER vendor/.git/config' "$T/last.out" && [ ! -e "$T/o13" ]; ok $? "a nested .git folder is refused"
 ( cd "$T/repo/docs" && $PY -I "$S/pack_session.py" --out ../packs --include a.md ) > "$T/last.out" 2>&1; [ $? -eq 2 ] && grep -q '^NOT REPO ROOT' "$T/last.out" && [ ! -e "$T/repo/packs" ]; ok $? "a run from a subfolder is refused"
-ln -s "$T/ext" "$T/repo/linked" 2> /dev/null
-if [ -L "$T/repo/linked" ]; then
+pack "$T/o16" --include CLAUDE.md --report-dir reports --name ../repo/x; [ $? -eq 2 ] && grep -q '^BAD NAME' "$T/last.out" && [ ! -e "$T/o16" ] && [ "$(zips "$T/repo")" = 0 ]; ok $? "a --name that holds a path is refused"
+printf 'f\n' > "$T/afile"; pack "$T/afile" --include CLAUDE.md --report-dir reports; [ $? -eq 2 ] && grep -q '^WRITE FAILED' "$T/last.out" && [ "$(ls "$T" | grep -c '\.part$')" = 0 ]; ok $? "an output folder that cannot be made is refused, with no part file left"
+ln -s "$T/ext" "$T/repo/linked" 2> /dev/null; ln -s "$T/ext/outside_report.md" "$T/repo/reports/zlink.md" 2> /dev/null
+if [ -L "$T/repo/linked" ] && [ -L "$T/repo/reports/zlink.md" ]; then
+  pack "$T/o17" --include CLAUDE.md --report reports/zlink.md; [ $? -eq 2 ] && grep -q '^OUTSIDE reports/zlink.md' "$T/last.out" && [ ! -e "$T/o17" ]; ok $? "a report that is a link to outside the repo is refused"
   pack "$T/o14" --include CLAUDE.md --include 'linked/**/*.txt' --report-dir reports; [ $? -eq 2 ] && grep -q '^OUTSIDE linked/s.txt' "$T/last.out" && [ ! -e "$T/o14" ]; ok $? "a glob through a link to outside the repo is refused"
-else ok 0 "link case not run: this system copies instead of linking"; fi
-rm -rf "$T/repo/linked"
+else ok 0 "link case not run: this system copies instead of linking"; ok 0 "link case not run: this system copies instead of linking"; fi
+rm -rf "$T/repo/linked" "$T/repo/reports/zlink.md"
 
 # 3. Incomplete packs: the zip is written and the exit code is 1.
 pack "$T/o5" --include CLAUDE.md --include nothere.md --report-dir reports; [ $? -eq 1 ] && grep -q '^SKIP nomatch nothere.md' "$T/last.out" && grep -q 'skipped=1 report=yes' "$T/last.out" && [ "$(zips "$T/o5")" = 1 ]; ok $? "an include with no match is reported and exits 1"
 pack "$T/o6" --include CLAUDE.md --include docs/big.bin --report-dir reports --max-bytes 1000; [ $? -eq 1 ] && grep -q '^SKIP size docs/big.bin' "$T/last.out" && [ "$(zips "$T/o6")" = 1 ]; ok $? "a file over the size cap is skipped and exits 1"
 pack "$T/o7" --include CLAUDE.md; [ $? -eq 1 ] && grep -q 'skipped=0 report=no' "$T/last.out" && [ "$(zips "$T/o7")" = 1 ]; ok $? "a missing report exits 1"
 
-pack "$T/o15" --include CLAUDE.md --report docs/big.bin --max-bytes 1000; [ $? -eq 1 ] && grep -q '^SKIP size docs/big.bin' "$T/last.out" && grep -q 'skipped=1 report=no' "$T/last.out"; ok $? "a report over the size cap is skipped and exits 1"
+pack "$T/o15" --include CLAUDE.md --report docs/big.bin --max-bytes 1000; [ $? -eq 1 ] && grep -q '^SKIP size docs/big.bin' "$T/last.out" && grep -q 'skipped=1 report=no' "$T/last.out" && [ "$(zips "$T/o15")" = 1 ]; ok $? "a report over the size cap is skipped and exits 1"
 
 # 4. A named report outside the repo is stored under _report/.
 pack "$T/o8" --include CLAUDE.md --report "$T/ext/outside_report.md" --name demo; rc=$?

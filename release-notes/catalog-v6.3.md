@@ -25,7 +25,7 @@ GitHub auto-attaches "Source code (zip / tar.gz)" to every release; those are th
 
 ### [rootnode-projects v6.2.1](https://github.com/drayline/rootnode-skills/releases/tag/rootnode-projects/v6.2.1)
 
-Audit and optimize Claude Projects and the claude.ai global layer. New in 6.2.1: conditional file-transport checks in `project-audit` and `global-audit`.
+Audit and optimize Claude Projects and the claude.ai global layer. New since 6.1.0: conditional file-transport checks in `project-audit` and `global-audit`.
 
 Skills: `anti-pattern-detection`, `context-budget`, `full-stack-audit`, `global-audit`, `memory-optimization`, `project-audit`, `project-brief`.
 

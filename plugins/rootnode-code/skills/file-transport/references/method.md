@@ -166,11 +166,11 @@ count), then LF digest lines, so `check_manifest.sh PACK_MANIFEST.txt` checks an
 Prints one `SKIP` line per skipped item, then one `PACK file=<name> folder=<folder>` line and one
 `SUMMARY pack files=N bytes=N skipped=N report=yes|no` line. Exit 1 when the report is missing or
 an item was skipped (the pack is still written). Exit 2, with nothing written, when the run is not
-started from the repo root; when the output folder is inside the repo; when a file to pack, the
+started from the repo root; when the output folder is inside the repo or `--name` holds a path; when a file to pack, the
 report included, is in a never folder or any `.git` folder (names compared without regard to
-letter case), has a name that marks access values (`.env`, `*.pem`, `*.key`, `credentials.json`,
+letter case), has a name that marks access values (`.env`, `.env.*`, `*.pem`, `*.key`, `credentials.json`,
 `settings.local.json`), or resolves through a link to a place outside the repo; when the zip name
-already exists; or when a file cannot be read. A repo may use its own pack tool when it gives the
+already exists; when a file cannot be read; or when the zip cannot be written. A repo may use its own pack tool when it gives the
 same manifest and the same two lines.
 Note: the pack is written before the commit, so its header shows the old head. The new head is
 in the session's last lines.

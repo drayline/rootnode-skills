@@ -12,21 +12,22 @@ Run from the repo root, as the step before the commit:
               (stored under _report/).
 --report-dir  Take the newest *.md in this folder as the report.
 --max-bytes   Size cap for one file, the report included (default 1000000). A larger file is skipped.
---name        Zip name prefix (default: the repo folder name).
+--name        Zip name prefix (default: the repo folder name). Letters, digits, ".", "_" and "-" only.
 
-Refusals (exit 2, nothing written). The run stops when: it is not started from the repo root;
-the output folder is inside the repo; a file to pack, the report included, is in a never folder
+Refusals (exit 2, nothing written). The run stops when: git reports a repo top level that is not
+the current folder; the output folder is inside the repo; --name holds a path; a file to pack, the report included, is in a never folder
 or in any ".git" folder, has a name that marks access values (.env, .env.*, *.pem, *.key,
 credentials.json, settings.local.json), or resolves through a link to a place outside the repo;
-the zip name already exists; a file cannot be read.
+the zip name already exists; a file cannot be read; the zip cannot be written.
 
 Writes <out>/<prefix>_pack_<UTC time>Z.zip. PACK_MANIFEST.txt at the zip root holds a header
 line (tool version, UTC time, git head, file count) and one "<sha256>  <path>" line per file;
 the digest is the LF digest (SHA-256 of the bytes with every CR byte removed).
-Prints one SKIP line per skipped item, then one PACK line and one SUMMARY line.
+Prints one SKIP line per skipped item (no match, over the size cap, not a file, a subfolder that
+is a link or cannot be read), then one PACK line and one SUMMARY line.
 Exit 0: complete. Exit 1: the pack was written, but the report is missing or an item was skipped.
 """
-import argparse, fnmatch, glob, hashlib, os, subprocess, sys, time, zipfile
+import argparse, fnmatch, glob, hashlib, os, re, subprocess, sys, time, zipfile
 
 VERSION = '1.0'
 SECRET = ('.env', '.env.*', '*.pem', '*.key', 'credentials.json', 'settings.local.json')
@@ -93,6 +94,8 @@ def main():
         refuse('OUT INSIDE REPO ' + a.out)
     if not a.include:
         refuse('NO INCLUDE')
+    if a.name and not re.fullmatch(r'[A-Za-z0-9._-]+', a.name):
+        refuse('BAD NAME ' + a.name)
     for rel in a.include + [n.strip('/') for n in a.never]:
         if not rel_ok(rel):
             refuse('BAD PATH ' + rel)
@@ -104,8 +107,9 @@ def main():
         found = set()
         for h in hits:
             if os.path.isdir(h):
-                for d, _, names in os.walk(h):
+                for d, dirs, names in os.walk(h, onerror=lambda e: skipped.append('unreadable ' + str(e.filename).replace(os.sep, '/'))):
                     found.update(os.path.join(d, n) for n in names)
+                    skipped.extend('linkdir ' + os.path.join(d, n).replace(os.sep, '/') for n in dirs if os.path.islink(os.path.join(d, n)))
             else:
                 found.add(h)
         if not found:
@@ -129,13 +133,14 @@ def main():
         report = cands[-1] if cands else None
     has_report = False
     if report and os.path.isfile(report):
+        given = os.path.abspath(report)
         full = os.path.realpath(report)
-        if inside(full, root):
-            arc = os.path.relpath(full, root).replace(os.sep, '/')
+        if inside(given, root):
+            arc = os.path.relpath(given, root).replace(os.sep, '/')
             guard(arc, root, never)
         else:
-            arc = '_report/' + os.path.basename(full)
-            if any(fnmatch.fnmatch(os.path.basename(full).casefold(), s) for s in SECRET):
+            arc = '_report/' + os.path.basename(given)
+            if any(fnmatch.fnmatch(os.path.basename(p).casefold(), s) for p in (given, full) for s in SECRET) or inside(full, root):
                 refuse('NEVER ' + report)
         if os.path.getsize(full) > a.max_bytes:
             skipped.append('size ' + arc)
@@ -160,13 +165,18 @@ def main():
             refuse('UNREADABLE ' + arc)
     lines = ['# pack_session %s utc=%sZ head=%s files=%d' % (VERSION, stamp, head, len(blobs))]
     lines += ['%s  %s' % (lf(data), arc) for arc, data in blobs]
-    os.makedirs(out, exist_ok=True)
     part = final + '.part'
-    with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED) as z:
-        for arc, data in blobs:
-            z.writestr(arc, data)
-        z.writestr('PACK_MANIFEST.txt', '\n'.join(lines) + '\n')
-    os.replace(part, final)
+    try:
+        os.makedirs(out, exist_ok=True)
+        with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED) as z:
+            for arc, data in blobs:
+                z.writestr(arc, data)
+            z.writestr('PACK_MANIFEST.txt', '\n'.join(lines) + '\n')
+        os.replace(part, final)
+    except OSError:
+        if os.path.isfile(part):
+            os.remove(part)
+        refuse('WRITE FAILED ' + final)
     for s in skipped:
         print('SKIP ' + s)
     print('PACK file=%s folder=%s' % (name, out))
